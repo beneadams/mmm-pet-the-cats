@@ -51,7 +51,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tools button{border:1px solid #d9c8ea;background:#fff;border-radius:99px;padding:8px 14px;font:600 13px inherit;color:var(--ink);min-height:40px;cursor:pointer}
 .tools button[aria-pressed=true]{background:#f3e8ff;border-color:var(--purple)}
 .card{background:#fff;border-radius:14px;padding:10px 14px;margin:4px 2px 14px;font-size:14px;line-height:1.45;box-shadow:0 2px 10px rgba(80,40,110,.08)}
-.card .row{margin:2px 0}.card .ok{color:#1f7a45;font-weight:700}.card .no{color:#b3122d;font-weight:700}
+.card .row{margin:2px 0}.card .ok{color:#1f7a45;font-weight:700}.card .no{color:#b3122d;font-weight:700}.card .brief{color:#a35f00;font-weight:700}
 .card small{color:#7b6a88}
 @media (orientation:landscape) and (max-height:500px){header p{display:none}header{padding:4px}.wrap{max-width:620px}}
 </style>
@@ -83,7 +83,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <script>
 (function(){
 // Zones are ellipses in the 1160x610 picture: [cx, cy, rx, ry]. Checked in order, first match wins.
-// Coordinates were set from the drawing; kind: 'like' or 'no'.
+// Coordinates were set from the drawing; kind: 'like', 'no', or 'brief' (puts up with it for a moment, then reacts).
 const CATS={
  aegon:{name:'Aegon',he:'he',him:'him',his:'his',speedMax:2.6,biter:false,
   zones:[
@@ -99,7 +99,7 @@ const CATS={
   zones:[
    {id:'tail',label:'tail',kind:'no',e:[[1030,200,70,55],[1100,350,48,95]],warn:'Mrrr... not the tail.'},
    {id:'paws',label:'paws',kind:'no',e:[[600,425,110,65],[930,400,110,70]],warn:'Hey, my paws!'},
-   {id:'belly',label:'belly',kind:'no',e:[[690,300,135,60]],warn:'Mrrow? Not the belly.'},
+   {id:'belly',label:'belly',kind:'brief',e:[[690,300,135,60]],warn:'Mrrr... that\'s enough belly.'},
    {id:'chin',label:'cheeks and chin',kind:'like',e:[[315,320,75,50]]},
    {id:'head',label:'head and ears',kind:'like',e:[[200,245,165,125]]},
    {id:'back',label:'back and shoulders',kind:'like',e:[[680,150,300,75]]}
@@ -118,7 +118,7 @@ const W=1160,H=610;
 const stage=document.getElementById('stage'),catEl=document.getElementById('cat'),fx=document.getElementById('fx'),ctx=fx.getContext('2d');
 const moodEl=document.getElementById('mood'),nameEl=document.getElementById('catname'),info=document.getElementById('info'),spots=document.getElementById('spots');
 let cur='aegon',imgs={},S;
-function freshState(){return{happy:0,face:'open',strikes:0,lastStrike:0,cool:0,petStart:0,lastMove:0,purring:false,overWarned:0,fastWarn:0,lastHeart:0,lastPurrTxt:0,blinkT:0,zoneIn:null,noDist:0,lastBubble:0}}
+function freshState(){return{happy:0,face:'open',strikes:0,lastStrike:0,cool:0,petStart:0,lastMove:0,purring:false,overWarned:0,fastWarn:0,lastHeart:0,lastPurrTxt:0,blinkT:0,zoneIn:null,noDist:0,lastBubble:0,briefT:0,briefLast:0,briefWarn:0}}
 // preload all frames
 for(const c in CATS){imgs[c]={};for(const f of ['open','closed','hiss']){const i=new Image();i.src='img/'+c+'-'+f+'.webp';i.alt='';i.draggable=false;imgs[c][f]=i}}
 function setCat(c){cur=c;S=freshState();catEl.innerHTML='';for(const f in imgs[c]){catEl.appendChild(imgs[c][f])}setFace('open');nameEl.textContent=CATS[c].name;setMood('Relaxed','');
@@ -126,9 +126,10 @@ function setCat(c){cur=c;S=freshState();catEl.innerHTML='';for(const f in imgs[c
 function setFace(f){S.face=f;for(const k in imgs[cur])imgs[cur][k].classList.toggle('on',k===f)}
 function setMood(t,cls){moodEl.textContent=t;moodEl.className='moodpill '+(cls||'')}
 function writeInfo(){const c=CATS[cur];const likes=c.zones.filter(z=>z.kind==='like').map(z=>z.label),nos=c.zones.filter(z=>z.kind==='no').map(z=>z.label);
+ const briefRows=c.zones.filter(z=>z.kind==='brief').map(z=>'<div class="row"><span class="brief">Only for a moment:</span> '+z.label+'. '+c.name+' puts up with a quick '+z.label+' rub, but after a couple of seconds '+c.he+' warns you, then bites.</div>').join('');
  let extra=c.biter?'<div class="row"><b>Slow and soft only.</b> Stroke too fast and Kloie bites.</div>':'<div class="row">Keep petting too long without a break and '+c.he+' gets fed up.</div>';
- info.innerHTML='<div class="row"><span class="ok">Loves:</span> '+likes.join(', ')+'</div><div class="row"><span class="no">Doesn\'t like:</span> '+nos.join(', ')+'</div>'+extra+'<small>Preview: spots are a first guess. Tap Show spots to see them.</small>'}
-function drawSpots(){let s='';for(const z of CATS[cur].zones){for(const e of z.e){s+='<ellipse cx="'+e[0]+'" cy="'+e[1]+'" rx="'+e[2]+'" ry="'+e[3]+'" fill="'+(z.kind==='like'?'rgba(40,180,90,.22)':'rgba(230,40,60,.25)')+'" stroke="'+(z.kind==='like'?'#1f7a45':'#b3122d')+'" stroke-width="3" stroke-dasharray="10 6"/>'}}spots.innerHTML=s}
+ info.innerHTML='<div class="row"><span class="ok">Loves:</span> '+likes.join(', ')+'</div><div class="row"><span class="no">Doesn\'t like:</span> '+nos.join(', ')+'</div>'+briefRows+extra+'<small>Preview: spots are a first guess. Tap Show spots to see them.</small>'}
+function drawSpots(){let s='';for(const z of CATS[cur].zones){for(const e of z.e){s+='<ellipse cx="'+e[0]+'" cy="'+e[1]+'" rx="'+e[2]+'" ry="'+e[3]+'" fill="'+(z.kind==='like'?'rgba(40,180,90,.22)':z.kind==='brief'?'rgba(245,160,20,.28)':'rgba(230,40,60,.25)')+'" stroke="'+(z.kind==='like'?'#1f7a45':z.kind==='brief'?'#c77700':'#b3122d')+'" stroke-width="3" stroke-dasharray="10 6"/>'}}spots.innerHTML=s}
 function zoneAt(x,y){for(const z of CATS[cur].zones){for(const e of z.e){const dx=(x-e[0])/e[2],dy=(y-e[1])/e[3];if(dx*dx+dy*dy<=1)return z}}return null}
 // ---------- sound (made in the browser, no files) ----------
 let AC=null,soundOn=true,purrNode=null;
@@ -175,6 +176,16 @@ stage.addEventListener('pointermove',e=>{if(!down||e.pointerId!==pid)return;e.pr
  const c=CATS[cur],tn=now();
  if(now()-S.lastMove>1500)S.petStart=tn;S.lastMove=tn;
  if(!z){S.zoneIn=null;return}
+ if(z.kind==='brief'){ // puts up with it for a moment (no purr), then warns, then bites
+  if(tn-S.briefLast>3000){S.briefT=0;if(tn-S.briefWarn>6000)S.briefWarn=0}
+  const reenter=S.zoneIn!==z;S.zoneIn=z;S.briefT+=Math.min(dt,120);S.briefLast=tn;
+  if(S.purring){S.purring=false;stopPurr();stage.classList.remove('purr')}
+  if(S.face!=='open')setFace('open');S.happy=Math.min(S.happy,0.2);
+  if(S.briefWarn&&(S.briefT>S.briefWarnT+700||(reenter&&tn-S.briefWarn>500))){S.briefT=0;S.briefWarn=0;angry(c.biter?'bite':'hiss',p.x,p.y);return}
+  if(!S.briefWarn&&S.briefT>=2000){S.briefWarn=tn;S.briefWarnT=S.briefT;warn(z.warn,p.x,p.y);return}
+  if(!S.briefWarn&&tn-S.lastBubble>1700&&S.briefT<1200){bubble('Hmm... okay, quickly.','warn',p.x-60,p.y-70,1300)}
+  if(!S.briefWarn)setMood('Putting up with it','warn');
+  return}
  if(z.kind==='no'){
   const entered=S.zoneIn!==z&&tn-S.lastStrike>700;S.zoneIn=z;S.noDist+=entered?0:dist;
   if(entered){if(tn-S.lastStrike<6000)S.strikes++;else S.strikes=1;S.lastStrike=tn;S.noDist=0;
