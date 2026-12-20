@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>Pet the Cats - MMM preview</title>
+<style>
+:root{--pink:#e86aa6;--purple:#8a5cc7;--ink:#3b2d45;--cream:#fbf5ec}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:linear-gradient(180deg,#f6eefb 0%,#fbf5ec 60%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;align-items:center;min-height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.banner{width:100%;background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;font-size:12px;text-align:center;padding:5px 8px;font-weight:600;letter-spacing:.2px}
+header{text-align:center;padding:10px 14px 4px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:14px;color:#6b5a78}
+.wrap{width:100%;max-width:760px;padding:0 8px;flex:1;display:flex;flex-direction:column}
+#stage{position:relative;width:100%;aspect-ratio:1160/610;margin-top:6px;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#fbf5ec;box-shadow:0 4px 18px rgba(80,40,110,.12)}
+#cat{position:absolute;inset:0;transform-origin:50% 75%;animation:breathe 4.2s ease-in-out infinite}
+#cat img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .12s;pointer-events:none;-webkit-user-drag:none}
+#cat img.on{opacity:1}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.012)}}
+#stage.purr #cat{animation:breathe 3s ease-in-out infinite,purr .09s linear infinite}
+@keyframes purr{0%{translate:0 0}50%{translate:.4px .3px}100%{translate:0 0}}
+#stage.shake{animation:shake .38s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#spots{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+#stage.showspots #spots{display:block}
+.bubble{position:absolute;pointer-events:none;background:#fff;border-radius:16px;padding:6px 11px;font-weight:700;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.15);white-space:nowrap;animation:pop .25s ease-out;z-index:5}
+.bubble.warn{background:#fff4d6;color:#8a5a00}
+.bubble.hiss{background:#ffe1e1;color:#b3122d;font-size:19px}
+.bubble.love{background:#ffe8f3;color:#c2387a}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.float{position:absolute;pointer-events:none;font-size:20px;animation:rise 1.4s ease-out forwards;z-index:4}
+@keyframes rise{from{transform:translate(-50%,0) scale(.7);opacity:1}to{transform:translate(-50%,-60px) scale(1.15);opacity:0}}
+.purrtxt{position:absolute;pointer-events:none;color:#a0559a;font-style:italic;font-weight:600;font-size:15px;animation:rise 1.8s ease-out forwards}
+.bite{position:absolute;pointer-events:none;width:46px;height:30px;transform:translate(-50%,-50%);animation:fade 1.6s forwards;z-index:4}
+@keyframes fade{0%,60%{opacity:1}100%{opacity:0}}
+.mood{display:flex;justify-content:space-between;align-items:center;margin:8px 4px 0;font-size:14px}
+.mood b{font-size:16px}
+.moodpill{padding:4px 10px;border-radius:99px;background:#efe6f7;font-weight:700}
+.moodpill.happy{background:#ffe8f3;color:#c2387a}.moodpill.warn{background:#fff1cc;color:#8a5a00}.moodpill.hiss{background:#ffe1e1;color:#b3122d}
+.picker{display:flex;justify-content:center;gap:18px;margin:12px 0 6px}
+.pick{border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 13px inherit;color:var(--ink);cursor:pointer}
+.pick span.ring{width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 8px rgba(80,40,110,.2);display:block;transition:transform .15s}
+.pick img{width:100%;height:100%;object-fit:cover;display:block}
+.pick[aria-pressed=true] span.ring{border-color:var(--pink);transform:scale(1.08);box-shadow:0 0 0 3px rgba(232,106,166,.25),0 2px 8px rgba(80,40,110,.2)}
+.pick[aria-pressed=true]{color:#c2387a}
+.tools{display:flex;justify-content:center;gap:10px;margin:4px 0 8px;flex-wrap:wrap}
+.tools button{border:1px solid #d9c8ea;background:#fff;border-radius:99px;padding:8px 14px;font:600 13px inherit;color:var(--ink);min-height:40px;cursor:pointer}
+.tools button[aria-pressed=true]{background:#f3e8ff;border-color:var(--purple)}
+.card{background:#fff;border-radius:14px;padding:10px 14px;margin:4px 2px 14px;font-size:14px;line-height:1.45;box-shadow:0 2px 10px rgba(80,40,110,.08)}
+.card .row{margin:2px 0}.card .ok{color:#1f7a45;font-weight:700}.card .no{color:#b3122d;font-weight:700}
+.card small{color:#7b6a88}
+@media (orientation:landscape) and (max-height:500px){header p{display:none}header{padding:4px}.wrap{max-width:620px}}
+</style>
+</head>
+<body>
+<div class="banner">PREVIEW / test copy only. Nothing here is live in the shop.</div>
+<header>
+  <h1>Pet the Cats</h1>
+  <p>Stroke with your finger. Find the spots they love, and the ones they don't.</p>
+</header>
+<div class="wrap">
+  <div id="stage" aria-label="Cat. Drag your finger across to pet.">
+    <div id="cat"></div>
+    <svg id="spots" viewBox="0 0 1160 610" preserveAspectRatio="none"></svg>
+    <canvas id="fx"></canvas>
+  </div>
+  <div class="mood"><b id="catname">Aegon</b><span class="moodpill" id="mood">Relaxed</span></div>
+  <div class="picker" role="group" aria-label="Choose a cat">
+    <button class="pick" data-cat="aegon" aria-pressed="true"><span class="ring"><img src="img/aegon-face.webp" alt=""></span>Aegon</button>
+    <button class="pick" data-cat="kloie" aria-pressed="false"><span class="ring"><img src="img/kloie-face.webp" alt=""></span>Kloie</button>
+    <button class="pick" data-cat="loki" aria-pressed="false"><span class="ring"><img src="img/loki-face.webp" alt=""></span>Loki</button>
+  </div>
+  <div class="tools">
+    <button id="sound" aria-pressed="true">Sound on</button>
+    <button id="spotsbtn" aria-pressed="false">Show spots</button>
+  </div>
+  <div class="card" id="info"></div>
+</div>
+<script>
+(function(){
+// Zones are ellipses in the 1160x610 picture: [cx, cy, rx, ry]. Checked in order, first match wins.
+// Coordinates were set from the drawing; kind: 'like' or 'no'.
+const CATS={
+ aegon:{name:'Aegon',he:'he',him:'him',his:'his',speedMax:2.6,biter:false,
+  zones:[
+   {id:'hip',label:'butt, hip and back legs (old hip injury)',kind:'no',e:[[870,265,125,105],[880,420,100,55]],warn:'Not the hip!'},
+   {id:'tail',label:'tail',kind:'no',e:[[990,215,60,55],[1060,355,50,90]],warn:'Mrrr... not the tail.'},
+   {id:'paws',label:'paws',kind:'no',e:[[540,335,80,45]],warn:'Hey, my paws!'},
+   {id:'belly',label:'belly',kind:'no',e:[[680,300,115,55]],warn:'Mrrow? Not the belly.'},
+   {id:'chin',label:'cheeks and chin',kind:'like',e:[[315,330,75,50]]},
+   {id:'head',label:'head and ears',kind:'like',e:[[225,255,150,115]]},
+   {id:'back',label:'back and shoulders',kind:'like',e:[[590,165,230,70]]}
+  ]},
+ kloie:{name:'Kloie',he:'she',him:'her',his:'her',speedMax:0.75,biter:true,
+  zones:[
+   {id:'tail',label:'tail',kind:'no',e:[[1030,200,70,55],[1100,350,48,95]],warn:'Mrrr... not the tail.'},
+   {id:'paws',label:'paws',kind:'no',e:[[600,425,110,65],[930,400,110,70]],warn:'Hey, my paws!'},
+   {id:'belly',label:'belly',kind:'no',e:[[690,300,135,60]],warn:'Mrrow? Not the belly.'},
+   {id:'chin',label:'cheeks and chin',kind:'like',e:[[315,320,75,50]]},
+   {id:'head',label:'head and ears',kind:'like',e:[[200,245,165,125]]},
+   {id:'back',label:'back and shoulders',kind:'like',e:[[680,150,300,75]]}
+  ]},
+ loki:{name:'Loki',he:'he',him:'him',his:'his',speedMax:2.6,biter:false,
+  zones:[
+   {id:'tail',label:'tail',kind:'no',e:[[1000,250,60,60],[1050,445,60,110]],warn:'Mrrr... not the tail.'},
+   {id:'paws',label:'paws',kind:'no',e:[[600,445,95,60],[910,430,95,65]],warn:'Hey, my paws!'},
+   {id:'chin',label:'cheeks and chin',kind:'like',e:[[315,330,75,50]]},
+   {id:'head',label:'head and ears',kind:'like',e:[[200,250,165,125]]},
+   {id:'belly',label:'belly (Loki loves belly rubs)',kind:'like',e:[[690,310,170,75]]},
+   {id:'back',label:'back and shoulders',kind:'like',e:[[700,170,280,70]]}
+  ]}
+};
+const W=1160,H=610;
+const stage=document.getElementById('stage'),catEl=document.getElementById('cat'),fx=document.getElementById('fx'),ctx=fx.getContext('2d');
+const moodEl=document.getElementById('mood'),nameEl=document.getElementById('catname'),info=document.getElementById('info'),spots=document.getElementById('spots');
+let cur='aegon',imgs={},S;
+function freshState(){return{happy:0,face:'open',strikes:0,lastStrike:0,cool:0,petStart:0,lastMove:0,purring:false,overWarned:0,fastWarn:0,lastHeart:0,lastPurrTxt:0,blinkT:0,zoneIn:null,noDist:0,lastBubble:0}}
+// preload all frames
+for(const c in CATS){imgs[c]={};for(const f of ['open','closed','hiss']){const i=new Image();i.src='img/'+c+'-'+f+'.webp';i.alt='';i.draggable=false;imgs[c][f]=i}}
+function setCat(c){cur=c;S=freshState();catEl.innerHTML='';for(const f in imgs[c]){catEl.appendChild(imgs[c][f])}setFace('open');nameEl.textContent=CATS[c].name;setMood('Relaxed','');
+ document.querySelectorAll('.pick').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===c));drawSpots();writeInfo();stopPurr();stage.classList.remove('purr')}
+function setFace(f){S.face=f;for(const k in imgs[cur])imgs[cur][k].classList.toggle('on',k===f)}
+function setMood(t,cls){moodEl.textContent=t;moodEl.className='moodpill '+(cls||'')}
+function writeInfo(){const c=CATS[cur];const likes=c.zones.filter(z=>z.kind==='like').map(z=>z.label),nos=c.zones.filter(z=>z.kind==='no').map(z=>z.label);
+ let extra=c.biter?'<div class="row"><b>Slow and soft only.</b> Stroke too fast and Kloie bites.</div>':'<div class="row">Keep petting too long without a break and '+c.he+' gets fed up.</div>';
+ info.innerHTML='<div class="row"><span class="ok">Loves:</span> '+likes.join(', ')+'</div><div class="row"><span class="no">Doesn\'t like:</span> '+nos.join(', ')+'</div>'+extra+'<small>Preview: spots are a first guess. Tap Show spots to see them.</small>'}
+function drawSpots(){let s='';for(const z of CATS[cur].zones){for(const e of z.e){s+='<ellipse cx="'+e[0]+'" cy="'+e[1]+'" rx="'+e[2]+'" ry="'+e[3]+'" fill="'+(z.kind==='like'?'rgba(40,180,90,.22)':'rgba(230,40,60,.25)')+'" stroke="'+(z.kind==='like'?'#1f7a45':'#b3122d')+'" stroke-width="3" stroke-dasharray="10 6"/>'}}spots.innerHTML=s}
+function zoneAt(x,y){for(const z of CATS[cur].zones){for(const e of z.e){const dx=(x-e[0])/e[2],dy=(y-e[1])/e[3];if(dx*dx+dy*dy<=1)return z}}return null}
+// ---------- sound (made in the browser, no files) ----------
+let AC=null,soundOn=true,purrNode=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function noiseBuf(a,sec){const b=a.createBuffer(1,a.sampleRate*sec,a.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.5}return b}
+function startPurr(){if(!soundOn||purrNode)return;const a=ac();if(!a)return;const src=a.createBufferSource();src.buffer=noiseBuf(a,2);src.loop=true;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;const g=a.createGain();g.gain.value=0;const lfo=a.createOscillator();lfo.frequency.value=26;const lg=a.createGain();lg.gain.value=0.35;lfo.connect(lg);lg.connect(g.gain);const out=a.createGain();out.gain.value=0;out.gain.linearRampToValueAtTime(0.9,a.currentTime+0.6);src.connect(lp);lp.connect(g);g.connect(out);out.connect(a.destination);src.start();lfo.start();purrNode={src,lfo,out}}
+function stopPurr(){if(!purrNode||!AC)return;const p=purrNode;purrNode=null;p.out.gain.cancelScheduledValues(AC.currentTime);p.out.gain.setValueAtTime(p.out.gain.value,AC.currentTime);p.out.gain.linearRampToValueAtTime(0,AC.currentTime+0.4);setTimeout(()=>{try{p.src.stop();p.lfo.stop()}catch(e){}},500)}
+function hissSound(bite){if(!soundOn)return;const a=ac();if(!a)return;const b=a.createBuffer(1,a.sampleRate*0.9,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const bp=a.createBiquadFilter();bp.type='highpass';bp.frequency.value=2600;const g=a.createGain();const t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(bite?0.5:0.35,t+0.05);g.gain.exponentialRampToValueAtTime(0.001,t+(bite?0.35:0.85));s.connect(bp);bp.connect(g);g.connect(a.destination);s.start();
+ if(bite){const o=a.createOscillator();o.type='square';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(60,t+0.12);const og=a.createGain();og.gain.setValueAtTime(0.25,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.14);o.connect(og);og.connect(a.destination);o.start(t);o.stop(t+0.15)}}
+function mrrSound(){if(!soundOn)return;const a=ac();if(!a)return;const o=a.createOscillator();o.type='sawtooth';const t=a.currentTime;o.frequency.setValueAtTime(300,t);o.frequency.linearRampToValueAtTime(220,t+0.35);const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12,t+0.05);g.gain.linearRampToValueAtTime(0,t+0.4);o.connect(lp);lp.connect(g);g.connect(a.destination);o.start(t);o.stop(t+0.45)}
+// ---------- effects ----------
+function pct(x,y){return{left:(x/W*100)+'%',top:(y/H*100)+'%'}}
+function bubble(text,cls,x,y,ms){stage.querySelectorAll('.bubble').forEach(b=>b.remove());const b=document.createElement('div');b.className='bubble '+(cls||'');b.textContent=text;const hx=Math.min(Math.max(x,120),W-260);b.style.left=(hx/W*100)+'%';b.style.top=(Math.max(y,30)/H*100)+'%';stage.appendChild(b);setTimeout(()=>b.remove(),ms||1600);S.lastBubble=performance.now()}
+function floatEmoji(ch,x,y){const f=document.createElement('div');f.className='float';f.textContent=ch;Object.assign(f.style,pct(x,y));stage.appendChild(f);setTimeout(()=>f.remove(),1500)}
+function purrText(){const t=document.createElement('div');t.className='purrtxt';t.textContent=['purr...','prrrr','purrrr...'][Math.floor(Math.random()*3)];Object.assign(t.style,pct(250+Math.random()*120,150+Math.random()*40));stage.appendChild(t);setTimeout(()=>t.remove(),1900)}
+function biteMark(x,y){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 46 30');s.classList.add('bite');s.innerHTML='<path d="M5 6 L10 16 L15 6 M31 6 L36 16 L41 6" fill="none" stroke="#c8102e" stroke-width="3" stroke-linecap="round"/><path d="M9 24 L12 18 L15 24 M31 24 L34 18 L37 24" fill="none" stroke="#c8102e" stroke-width="2.5" stroke-linecap="round"/>';Object.assign(s.style,pct(x,y));stage.appendChild(s);setTimeout(()=>s.remove(),1700)}
+function shake(){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}
+// fur trail on canvas
+let trail=[];function resize(){const r=stage.getBoundingClientRect(),d=window.devicePixelRatio||1;fx.width=r.width*d;fx.height=r.height*d;ctx.setTransform(d,0,0,d,0,0)}
+window.addEventListener('resize',resize);
+function loop(t){const r=stage.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);trail=trail.filter(p=>t-p.t<450);ctx.lineCap='round';for(let i=1;i<trail.length;i++){const p=trail[i],q=trail[i-1];if(p.id!==q.id)continue;const a=1-(t-p.t)/450;ctx.strokeStyle='rgba(255,255,255,'+(0.55*a)+')';ctx.lineWidth=22*a+4;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke()}
+ if(down&&last){ctx.fillStyle='rgba(255,255,255,.45)';ctx.strokeStyle='rgba(138,92,199,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(last.px,last.py,16,0,7);ctx.fill();ctx.stroke()}
+ idle(t);requestAnimationFrame(loop)}
+// ---------- behaviour ----------
+function now(){return performance.now()}
+function cooling(){return now()<S.cool}
+function angry(kind,x,y,msg){ // kind: 'hiss' or 'bite'
+ S.happy=0;S.purring=false;stopPurr();stage.classList.remove('purr');setFace('hiss');shake();hissSound(kind==='bite');
+ if(navigator.vibrate)navigator.vibrate(kind==='bite'?[60,40,90]:70);
+ if(kind==='bite'){bubble('CHOMP!','hiss',x-60,y-80,1500);biteMark(x,y);setMood('Bit you!','hiss')}else{bubble(msg||'HSSSS!','hiss',x-60,y-80,1500);setMood('Hissing','hiss')}
+ S.cool=now()+3200;S.strikes=0;S.fastWarn=0;S.overWarned=0;S.petStart=0;
+ setTimeout(()=>{if(S.face==='hiss'){setFace('open');setMood('Needs a minute','warn');bubble(CATS[cur].name+' needs a minute...','warn',300,40,1600)}},1500);
+ setTimeout(()=>{if(!cooling()){setMood('Relaxed','')}},3300)}
+function warn(text,x,y){S.happy=Math.min(S.happy,0.2);if(S.purring){S.purring=false;stopPurr();stage.classList.remove('purr')}setFace('open');mrrSound();bubble(text,'warn',x-60,y-70,1500);setMood('Annoyed','warn')}
+let down=false,last=null,pid=null;
+function toPic(e){const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H,px:e.clientX-r.left,py:e.clientY-r.top,t:now()}}
+stage.addEventListener('pointerdown',e=>{e.preventDefault();ac();down=true;pid=e.pointerId;try{stage.setPointerCapture(e.pointerId)}catch(_){}last=toPic(e);S.zoneIn=null;S.noDist=0;S.v=0;if(!S.petStart||now()-S.lastMove>1500)S.petStart=now()});
+function up(e){if(e.pointerId!==pid)return;down=false;last=null;S.zoneIn=null}
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('pointermove',e=>{if(!down||e.pointerId!==pid)return;e.preventDefault();const p=toPic(e);const dt=Math.max(p.t-last.t,8);const dist=Math.hypot(p.x-last.x,p.y-last.y)/W;S.v=(S.v||0)*0.6+0.4*(dist/(dt/1000));const speed=S.v;// smoothed, picture widths per second
+ trail.push({x:p.px,y:p.py,t:p.t,id:pid});
+ const z=zoneAt(p.x,p.y);last=p;if(dist<0.002)return;
+ if(cooling())return;
+ const c=CATS[cur],tn=now();
+ if(now()-S.lastMove>1500)S.petStart=tn;S.lastMove=tn;
+ if(!z){S.zoneIn=null;return}
+ if(z.kind==='no'){
+  const entered=S.zoneIn!==z&&tn-S.lastStrike>700;S.zoneIn=z;S.noDist+=entered?0:dist;
+  if(entered){if(tn-S.lastStrike<6000)S.strikes++;else S.strikes=1;S.lastStrike=tn;S.noDist=0;
+   if(S.strikes>=2){angry('hiss',p.x,p.y);return}warn(z.warn,p.x,p.y);return}
+  if(S.noDist>0.16&&tn-S.lastStrike>700){angry('hiss',p.x,p.y)}return}
+ S.zoneIn=z;
+ // speed check
+ if(speed>c.speedMax){
+  if(c.biter){if(S.fastWarn&&tn-S.fastWarn>600&&tn-S.fastWarn<6000){angry('bite',p.x,p.y);return}if(!S.fastWarn||tn-S.fastWarn>=6000){S.fastWarn=tn;warn('Slow and soft...',p.x,p.y)}return}
+  else{if(tn-S.lastBubble>1600){warn('Easy! Gentle, please.',p.x,p.y)}return}}
+ // nice petting
+ let gain=dist*(c.biter?(speed<c.speedMax*0.7?1.4:0.2):1);S.happy=Math.min(S.happy+gain,8);
+ if(S.face==='open'&&S.happy>0.35&&!S.purring&&tn-S.blinkT>2500){slowBlink()}
+ if(S.happy>0.8&&!S.purring){S.purring=true;setFace('closed');stage.classList.add('purr');startPurr();setMood('Purring','happy');bubble(z.id==='belly'&&cur==='loki'?'Belly rubs!':'Purrrr...','love',p.x-40,p.y-80,1400)}
+ if(S.purring){if(S.face!=='closed')setFace('closed');if(tn-S.lastHeart>650){S.lastHeart=tn;floatEmoji(Math.random()<.75?'\u2665':'\u2728',p.x,p.y-10)}if(tn-S.lastPurrTxt>1500){S.lastPurrTxt=tn;purrText()}}
+ else if(S.happy>0.35)setMood('Happy','happy');
+ // overdoing it: petting non-stop too long
+ const run=tn-S.petStart;
+ if(S.purring&&run>14000&&!S.overWarned){S.overWarned=tn;warn('Okay... that\'s enough.',p.x,p.y);S.purring=false}
+ else if(S.overWarned&&tn-S.overWarned>3500&&run>17500){angry('hiss',p.x,p.y,'HSSS! Too much!')}
+});
+function slowBlink(){S.blinkT=now();setFace('closed');setTimeout(()=>{if(S.face==='closed'&&!S.purring)setFace('open')},650)}
+// idle: blink now and then, purring fades when you stop
+let nextBlink=now()+4000;
+function idle(t){if(!S)return;if(S.purring&&!down&&t-S.lastMove>2200){S.purring=false;stopPurr();stage.classList.remove('purr');setFace('open');setMood('Happy','happy');setTimeout(()=>{if(!S.purring&&!down&&S.face==='open')slowBlink()},500)}
+ if(!down&&!S.purring&&t-S.lastMove>6000&&S.happy>0){S.happy=Math.max(0,S.happy-0.002);if(S.happy<0.2&&!cooling()&&moodEl.textContent!=='Relaxed')setMood('Relaxed','')}
+ if(t>nextBlink&&S.face==='open'&&!cooling()){nextBlink=t+4000+Math.random()*5000;setFace('closed');setTimeout(()=>{if(S.face==='closed'&&!S.purring)setFace('open')},160)}}
+// controls
+document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',()=>setCat(b.dataset.cat)));
+const sb=document.getElementById('sound');sb.addEventListener('click',()=>{soundOn=!soundOn;sb.setAttribute('aria-pressed',soundOn);sb.textContent=soundOn?'Sound on':'Sound off';if(!soundOn)stopPurr();else if(S.purring)startPurr()});
+const spb=document.getElementById('spotsbtn');spb.addEventListener('click',()=>{const on=!stage.classList.contains('showspots');stage.classList.toggle('showspots',on);spb.setAttribute('aria-pressed',on);spb.textContent=on?'Hide spots':'Show spots'});
+const q=new URLSearchParams(location.search);setCat(CATS[q.get('cat')]?q.get('cat'):'aegon');if(q.get('spots')==='1')spb.click();
+resize();requestAnimationFrame(loop);
+window.__pet={CATS,state:()=>S,cur:()=>cur};
+})();
+</script>
+</body>
+</html>
